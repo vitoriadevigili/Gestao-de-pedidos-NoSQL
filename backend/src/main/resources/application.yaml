@@ -2,20 +2,16 @@ spring:
   application:
     name: Gestão pedidos
 
-  datasource:
-    url: jdbc:postgresql://localhost:5432/postgres
-    username: postgres
-    password: root
-    driver-class-name: org.postgresql.Driver
+  data:
+    mongodb:
+      # Replica set de um nó (rs0), necessário para transações. Pode ser sobrescrito pela variável MONGODB_URI.
+      uri: ${MONGODB_URI:mongodb://localhost:27017/gestao_pedidos?replicaSet=rs0&directConnection=true}
+      auto-index-creation: true
 
-  jpa:
-    hibernate:
-      ddl-auto: update
-    show-sql: true
-    properties:
-      hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
-        default_schema: gestao_pedidos
+logging:
+  level:
+    # Equivalente ao antigo show-sql: exibe as consultas enviadas ao MongoDB
+    org.springframework.data.mongodb.core.MongoTemplate: DEBUG
 
 jwt:
   secret: zRRqCZDWq7sZqTjhs0bo0inCUyct67Wm
