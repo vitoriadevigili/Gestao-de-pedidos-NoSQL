@@ -8,6 +8,8 @@ services:
       - "27017:27017"
     volumes:
       - mongo_data:/data/db
+      # Scripts de carga de dados (somente leitura), ex.: /dump/seed_gestao_pedidos.js
+      - ./dump:/dump:ro
     healthcheck:
       # Inicializa o replica set na primeira execução e depois apenas verifica o status
       test: >

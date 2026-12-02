@@ -189,13 +189,21 @@ Frontend (Angular):
 
 **Pronto quando:** `ng build` passa e todas as telas funcionam navegando pelo app.
 
-### Etapa 7: Migração dos dados (substituir o dump)
+### Etapa 7: Migração dos dados (substituir o dump) ✅
 **Responsável:** ________
 
-- [ ] Criar `dump/seed_gestao_pedidos.js` (script `mongosh`) com os mesmos dados de `dump_gestao_pedidos.sql`: usuário (senha já com hash bcrypt), clientes com endereço, produtos e pedidos com itens.
-- [ ] Definir no script os mesmos índices da seção 1.4 (assim ele não depende do `auto-index-creation`).
+- [x] Criar `dump/seed_gestao_pedidos.js` (script `mongosh`) com os mesmos dados de `dump_gestao_pedidos.sql`: usuário (senha já com hash bcrypt), clientes com endereço, produtos e pedidos com itens.
+  - Os ids numéricos viram ObjectId; o script mapeia id antigo → ObjectId para montar as referências.
+  - O endereço `id=1` do dump não pertence a nenhum cliente e não é migrado.
+  - O script confere se o `valor_total` de cada pedido bate com a soma dos itens (todos batem).
+  - Apaga as coleções antes de inserir, então pode ser executado mais de uma vez.
+- [x] Definir no script os mesmos índices da seção 1.4, com os mesmos nomes que o Spring cria (assim não há conflito quando a aplicação sobe).
 - [ ] Opcional: gerar também um `mongodump --archive` para restauração rápida.
-- [ ] Executar com: `mongosh "mongodb://localhost:27017/gestao_pedidos?replicaSet=rs0" dump/seed_gestao_pedidos.js`.
+- [x] `docker-compose.yml` monta a pasta `dump/` em `/dump` (somente leitura). Executar com:
+  - Docker: `docker exec gestao-pedidos-mongo mongosh gestao_pedidos --quiet /dump/seed_gestao_pedidos.js`
+  - mongosh local: `mongosh "mongodb://localhost:27017/gestao_pedidos?directConnection=true" dump/seed_gestao_pedidos.js`
+  - No Git Bash, prefixar o comando Docker com `MSYS_NO_PATHCONV=1` (senão o caminho `/dump/...` é convertido para um caminho do Windows).
+- [x] Validado: faturamento total 3.430,00, 5 pedidos com os mesmos clientes/itens/totais da Fase 1, nenhuma referência órfã, tipos corretos (Decimal128, Date, ObjectId), e a aplicação sobe e lê os dados pela API.
 
 **Pronto quando:** o banco restaurado do seed mostra no app os mesmos dados da apresentação da Fase 1.
 
