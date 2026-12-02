@@ -37,7 +37,7 @@ public class ProdutoController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ProdutoResponse> buscarPorId(@PathVariable Integer id) {
+    public ResponseEntity<ProdutoResponse> buscarPorId(@PathVariable String id) {
         Produto produto = produtoService.buscarPorId(id);
         return ResponseEntity.ok(toResponse(produto));
     }
@@ -50,7 +50,7 @@ public class ProdutoController {
 
     @PutMapping("/{id}")
     public ResponseEntity<ProdutoResponse> atualizar(
-            @PathVariable Integer id,
+            @PathVariable String id,
             @RequestBody @Valid AtualizarProdutoRequest produto
     ) {
         Produto atualizado = produtoService.atualizar(id, produto);
@@ -58,7 +58,7 @@ public class ProdutoController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletar(@PathVariable Integer id) {
+    public ResponseEntity<Void> deletar(@PathVariable String id) {
         produtoService.deletar(id);
         return ResponseEntity.noContent().build();
     }

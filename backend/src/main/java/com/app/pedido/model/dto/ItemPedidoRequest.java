@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 public record ItemPedidoRequest(
 
         @NotNull(message = "Produto é obrigatório")
-        Integer produtoId,
+        String produtoId,
 
         @Positive(message = "O valor unitário deve ser maior que zero")
         BigDecimal valorUnitario,
