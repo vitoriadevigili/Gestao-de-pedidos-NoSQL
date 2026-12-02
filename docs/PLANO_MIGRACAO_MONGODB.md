@@ -158,17 +158,20 @@ Cada etapa tem um responsável principal e entregas verificáveis. As setas indi
 
 **Pronto quando:** o backend compila, sobe, e o CRUD completo funciona via Postman/Insomnia.
 
-### Etapa 5: Dashboard (agregações)
+### Etapa 5: Dashboard (agregações) ✅
 **Responsável:** ________
 
 Hoje o `DashboardService` carrega os pedidos e agrega em Java, fazendo uma consulta de itens **por pedido** (problema N+1). A migração leva essas agregações para o banco, com o Aggregation Framework:
 
-- [ ] **Cards de resumo:** `$match` (usuário, período, cliente) → `$group { _id: null, faturamento: $sum valorTotal, pedidos: $sum 1, clientes: $addToSet clienteId }`. Roda para o período atual e para o anterior.
-- [ ] **Evolução:** `$match` → `$group` por `$dateToString` (`%Y-%m` ou `%Y-%m-%d`) somando `valorTotal`. O preenchimento dos dias/meses sem venda continua em Java (`gerarChavesPeriodo`).
-- [ ] **Últimos pedidos:** `$match` → `$sort { data: -1 }` → `$limit 10` → `$lookup` em `clientes` para pegar o nome.
-- [ ] **Top produtos:** `$match` → `$unwind "$itens"` → `$group` por `itens.produtoId` somando `quantidade` → `$sort` → `$limit 3`.
+- [x] **Cards de resumo:** `$match` (usuário, período, cliente) → `$group { _id: null, faturamento: $sum valorTotal, pedidos: $sum 1, clientes: $addToSet clienteId }`. Roda para o período atual e para o anterior.
+- [x] **Evolução:** `$match` → `$group` por `$dateToString` (`%Y-%m` ou `%Y-%m-%d`) somando `valorTotal`. O preenchimento dos dias/meses sem venda continua em Java (`gerarChavesPeriodo`).
+- [x] **Últimos pedidos:** `$match` → `$sort { data: -1 }` → `$limit 10` → `$lookup` em `clientes` para pegar o nome.
+- [x] **Top produtos:** `$match` → `$unwind "$itens"` → `$group` por `itens.produtoId` somando `quantidade` → `$sort` → `$limit 3`.
 - [x] `clienteId` nos `@RequestParam` do `DashboardController` passa a ser `String`.
-- [x] Adaptação provisória (feita na etapa 4): o `DashboardService` usa `buscarComFiltros` e os itens embutidos, mas ainda agrega em Java. O top produtos agrupa por `nomeProduto`; na versão com agregação, agrupar por `produtoId`.
+- [x] As agregações ficam em `dashboard/repository/DashboardRepository` (`MongoTemplate` + `Aggregation`); o `DashboardService` só resolve os períodos e monta as respostas. Cada método traz no Javadoc o pipeline equivalente no `mongosh`.
+- [x] O filtro (usuário, período, cliente) foi extraído para `PedidoCriteria`, usado tanto por `buscarComFiltros` quanto pelas agregações.
+- [x] Top produtos agrupa por `produtoId` e exibe o nome atual do produto (`$lookup` em `produtos`); se o produto não existir mais, usa o nome gravado no item. Empates de quantidade são desempatados por nome (antes dependiam da ordem de leitura dos pedidos).
+- [x] Validado comparando, sobre o mesmo banco (dados do seed), a versão antiga (cálculo em Java) com a nova (agregações) em 7 combinações de filtro × 4 endpoints: nenhuma diferença de valores; só a ordem de produtos empatados mudou. O `$match` das agregações usa o índice `usuario_data`.
 
 **Pronto quando:** os números do dashboard batem com os da versão PostgreSQL usando os mesmos dados.
 

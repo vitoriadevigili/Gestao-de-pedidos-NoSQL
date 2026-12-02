@@ -1,15 +1,12 @@
 package com.app.dashboard.service;
 
 import com.app.auth.security.UsuarioAutenticadoProvider;
-import com.app.cliente.model.entity.Cliente;
-import com.app.cliente.repository.ClienteRepository;
 import com.app.dashboard.model.dto.CardsResumoResponse;
 import com.app.dashboard.model.dto.PontoEvolucaoResponse;
 import com.app.dashboard.model.dto.ProdutoMaisVendidoResponse;
 import com.app.dashboard.model.dto.UltimoPedidoResponse;
-import com.app.pedido.model.entity.Pedido;
-import com.app.pedido.model.entity.ItemPedido;
-import com.app.pedido.repository.PedidoRepository;
+import com.app.dashboard.repository.DashboardRepository;
+import com.app.dashboard.repository.DashboardRepository.ResumoPeriodo;
 import com.app.usuario.model.entity.Usuario;
 import org.springframework.stereotype.Service;
 
@@ -20,13 +17,13 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeMap;
-import java.util.stream.Collectors;
 
+/**
+ * Regras do dashboard: resolve os períodos e monta as respostas.
+ * Os cálculos são feitos no MongoDB pelas agregações do {@link DashboardRepository}.
+ */
 @Service
 public class DashboardService {
 
@@ -35,17 +32,14 @@ public class DashboardService {
     private static final DateTimeFormatter FORMATO_MES = DateTimeFormatter.ofPattern("yyyy-MM");
     private static final DateTimeFormatter FORMATO_DIA = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
-    private final PedidoRepository pedidoRepository;
-    private final ClienteRepository clienteRepository;
+    private final DashboardRepository dashboardRepository;
     private final UsuarioAutenticadoProvider usuarioAutenticadoProvider;
 
     public DashboardService(
-            PedidoRepository pedidoRepository,
-            ClienteRepository clienteRepository,
+            DashboardRepository dashboardRepository,
             UsuarioAutenticadoProvider usuarioAutenticadoProvider
     ) {
-        this.pedidoRepository = pedidoRepository;
-        this.clienteRepository = clienteRepository;
+        this.dashboardRepository = dashboardRepository;
         this.usuarioAutenticadoProvider = usuarioAutenticadoProvider;
     }
 
@@ -54,25 +48,16 @@ public class DashboardService {
         LocalDate[] periodoAtual = resolverPeriodo(dataInicial, dataFinal);
         LocalDate[] periodoAnterior = resolverPeriodoAnterior(periodoAtual[0], periodoAtual[1]);
 
-        List<Pedido> pedidosAtual = pedidoRepository.buscarComFiltros(usuario.getId(), periodoAtual[0], periodoAtual[1], clienteId);
-        List<Pedido> pedidosAnterior = pedidoRepository.buscarComFiltros(usuario.getId(), periodoAnterior[0], periodoAnterior[1], clienteId);
-
-        BigDecimal faturamentoAtual = somarFaturamento(pedidosAtual);
-        BigDecimal faturamentoAnterior = somarFaturamento(pedidosAnterior);
-
-        long pedidosPeriodo = pedidosAtual.size();
-        long pedidosAnteriorQtd = pedidosAnterior.size();
-
-        long clientesAtivos = contarClientesDistintos(pedidosAtual);
-        long clientesAtivosAnterior = contarClientesDistintos(pedidosAnterior);
+        ResumoPeriodo atual = dashboardRepository.resumirPeriodo(usuario.getId(), periodoAtual[0], periodoAtual[1], clienteId);
+        ResumoPeriodo anterior = dashboardRepository.resumirPeriodo(usuario.getId(), periodoAnterior[0], periodoAnterior[1], clienteId);
 
         return new CardsResumoResponse(
-                faturamentoAtual,
-                calcularCrescimentoPercentual(faturamentoAtual, faturamentoAnterior),
-                pedidosPeriodo,
-                calcularCrescimentoPercentual(BigDecimal.valueOf(pedidosPeriodo), BigDecimal.valueOf(pedidosAnteriorQtd)),
-                clientesAtivos,
-                clientesAtivos - clientesAtivosAnterior
+                atual.faturamento(),
+                calcularCrescimentoPercentual(atual.faturamento(), anterior.faturamento()),
+                atual.pedidos(),
+                calcularCrescimentoPercentual(BigDecimal.valueOf(atual.pedidos()), BigDecimal.valueOf(anterior.pedidos())),
+                atual.clientes(),
+                atual.clientes() - anterior.clientes()
         );
     }
 
@@ -80,21 +65,33 @@ public class DashboardService {
         Usuario usuario = usuarioAutenticadoProvider.obterUsuarioAutenticado();
         LocalDate[] periodo = resolverPeriodo(dataInicial, dataFinal);
 
-        List<Pedido> pedidos = pedidoRepository.buscarComFiltros(usuario.getId(), periodo[0], periodo[1], clienteId);
-
         boolean agruparPorMes = ChronoUnit.DAYS.between(periodo[0], periodo[1]) > 30;
         DateTimeFormatter formato = agruparPorMes ? FORMATO_MES : FORMATO_DIA;
 
-        Map<String, BigDecimal> agrupado = new TreeMap<>();
-        for (Pedido pedido : pedidos) {
-            String chave = pedido.getData().format(formato);
-            agrupado.merge(chave, pedido.getValorTotal(), BigDecimal::add);
-        }
+        Map<String, BigDecimal> agrupado = dashboardRepository.faturamentoPorPeriodo(
+                usuario.getId(), periodo[0], periodo[1], clienteId, agruparPorMes);
 
+        // O banco só devolve os dias/meses com venda; os demais entram com zero para o gráfico ficar contínuo
         return gerarChavesPeriodo(periodo[0], periodo[1], agruparPorMes).stream()
                 .map(data -> data.format(formato))
                 .map(chave -> new PontoEvolucaoResponse(chave, agrupado.getOrDefault(chave, BigDecimal.ZERO)))
                 .toList();
+    }
+
+    public List<UltimoPedidoResponse> buscarUltimosPedidos(LocalDate dataInicial, LocalDate dataFinal, String clienteId) {
+        Usuario usuario = usuarioAutenticadoProvider.obterUsuarioAutenticado();
+        LocalDate[] periodo = resolverPeriodo(dataInicial, dataFinal);
+
+        return dashboardRepository.ultimosPedidos(
+                usuario.getId(), periodo[0], periodo[1], clienteId, LIMITE_ULTIMOS_PEDIDOS);
+    }
+
+    public List<ProdutoMaisVendidoResponse> buscarTopProdutos(LocalDate dataInicial, LocalDate dataFinal, String clienteId) {
+        Usuario usuario = usuarioAutenticadoProvider.obterUsuarioAutenticado();
+        LocalDate[] periodo = resolverPeriodo(dataInicial, dataFinal);
+
+        return dashboardRepository.produtosMaisVendidos(
+                usuario.getId(), periodo[0], periodo[1], clienteId, LIMITE_TOP_PRODUTOS);
     }
 
     private List<LocalDate> gerarChavesPeriodo(LocalDate inicio, LocalDate fim, boolean agruparPorMes) {
@@ -118,51 +115,6 @@ public class DashboardService {
         return chaves;
     }
 
-    public List<UltimoPedidoResponse> buscarUltimosPedidos(LocalDate dataInicial, LocalDate dataFinal, String clienteId) {
-        Usuario usuario = usuarioAutenticadoProvider.obterUsuarioAutenticado();
-        LocalDate[] periodo = resolverPeriodo(dataInicial, dataFinal);
-
-        List<Pedido> pedidos = pedidoRepository.buscarComFiltros(usuario.getId(), periodo[0], periodo[1], clienteId);
-
-        List<Pedido> ultimos = pedidos.stream()
-                .sorted(Comparator.comparing(Pedido::getData).reversed())
-                .limit(LIMITE_ULTIMOS_PEDIDOS)
-                .toList();
-
-        Map<String, String> nomesClientes = clienteRepository.findAllById(
-                        ultimos.stream().map(Pedido::getClienteId).distinct().toList()).stream()
-                .collect(Collectors.toMap(Cliente::getId, Cliente::getNome));
-
-        return ultimos.stream()
-                .map(pedido -> new UltimoPedidoResponse(
-                        pedido.getId(),
-                        nomesClientes.get(pedido.getClienteId()),
-                        pedido.getData(),
-                        pedido.getValorTotal()
-                ))
-                .toList();
-    }
-
-    public List<ProdutoMaisVendidoResponse> buscarTopProdutos(LocalDate dataInicial, LocalDate dataFinal, String clienteId) {
-        Usuario usuario = usuarioAutenticadoProvider.obterUsuarioAutenticado();
-        LocalDate[] periodo = resolverPeriodo(dataInicial, dataFinal);
-
-        List<Pedido> pedidos = pedidoRepository.buscarComFiltros(usuario.getId(), periodo[0], periodo[1], clienteId);
-
-        Map<String, Long> quantidadePorProduto = new LinkedHashMap<>();
-        for (Pedido pedido : pedidos) {
-            for (ItemPedido item : pedido.getItens()) {
-                quantidadePorProduto.merge(item.getNomeProduto(), (long) item.getQuantidade(), Long::sum);
-            }
-        }
-
-        return quantidadePorProduto.entrySet().stream()
-                .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
-                .limit(LIMITE_TOP_PRODUTOS)
-                .map(entry -> new ProdutoMaisVendidoResponse(entry.getKey(), entry.getValue()))
-                .toList();
-    }
-
     private LocalDate[] resolverPeriodo(LocalDate dataInicial, LocalDate dataFinal) {
         if (dataInicial != null && dataFinal != null) {
             return new LocalDate[]{dataInicial, dataFinal};
@@ -176,19 +128,6 @@ public class DashboardService {
         LocalDate fimAnterior = inicio.minusDays(1);
         LocalDate inicioAnterior = fimAnterior.minusDays(duracaoDias - 1);
         return new LocalDate[]{inicioAnterior, fimAnterior};
-    }
-
-    private BigDecimal somarFaturamento(List<Pedido> pedidos) {
-        return pedidos.stream()
-                .map(Pedido::getValorTotal)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
-
-    private long contarClientesDistintos(List<Pedido> pedidos) {
-        return pedidos.stream()
-                .map(Pedido::getClienteId)
-                .distinct()
-                .count();
     }
 
     private Double calcularCrescimentoPercentual(BigDecimal atual, BigDecimal anterior) {

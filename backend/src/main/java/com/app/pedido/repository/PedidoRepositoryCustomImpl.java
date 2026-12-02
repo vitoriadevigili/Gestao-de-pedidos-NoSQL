@@ -2,7 +2,6 @@ package com.app.pedido.repository;
 
 import com.app.pedido.model.entity.Pedido;
 import org.springframework.data.mongodb.core.MongoTemplate;
-import org.springframework.data.mongodb.core.query.Criteria;
 import org.springframework.data.mongodb.core.query.Query;
 
 import java.time.LocalDate;
@@ -29,20 +28,10 @@ public class PedidoRepositoryCustomImpl implements PedidoRepositoryCustom {
      *   clienteId: ObjectId("...")                                       // opcional
      * })
      * </pre>
-     * Usa o índice composto { usuarioId: 1, data: -1 }.
      */
     @Override
     public List<Pedido> buscarComFiltros(String usuarioId, LocalDate dataInicial, LocalDate dataFinal, String clienteId) {
-        Criteria criteria = Criteria.where("usuarioId").is(usuarioId);
-
-        if (dataInicial != null && dataFinal != null) {
-            criteria = criteria.and("data").gte(dataInicial).lte(dataFinal);
-        }
-
-        if (clienteId != null) {
-            criteria = criteria.and("clienteId").is(clienteId);
-        }
-
-        return mongoTemplate.find(Query.query(criteria), Pedido.class);
+        Query query = Query.query(PedidoCriteria.comFiltros(usuarioId, dataInicial, dataFinal, clienteId));
+        return mongoTemplate.find(query, Pedido.class);
     }
 }
