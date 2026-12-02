@@ -45,7 +45,7 @@
     </ng-template>
     <ng-template #body let-pedido>
       <tr class="clickable-row" (click)="visualizar(pedido)">
-        <td>{{ pedido.id }}</td>
+        <td>#{{ pedido.id | codigoPedido }}</td>
         <td>{{ pedido.data | date: 'dd/MM/yyyy' }}</td>
         <td>{{ pedido.nomeCliente }}</td>
         <td>{{ pedido.itens.length }}</td>

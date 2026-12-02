@@ -1,27 +1,27 @@
 export interface ItemPedido {
-  produtoId: number;
+  produtoId: string;
   nomeProduto: string;
   quantidade: number;
   valorUnitario: number;
 }
 
 export interface Pedido {
-  id: number;
+  id: string;
   data: string;
   valorTotal: number;
-  clienteId: number;
+  clienteId: string;
   nomeCliente: string;
   itens: ItemPedido[];
 }
 
 export interface ItemPedidoRequest {
-  produtoId: number;
+  produtoId: string;
   valorUnitario: number;
   quantidade: number;
 }
 
 export interface CriarPedidoRequest {
-  clienteId: number;
+  clienteId: string;
   data: string;
   itens: ItemPedidoRequest[];
 }

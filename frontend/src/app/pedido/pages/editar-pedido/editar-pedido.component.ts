@@ -22,7 +22,7 @@ export class EditarPedidoComponent implements OnInit {
 
   protected pedidoForm = viewChild(PedidoFormComponent);
 
-  private id = Number(this.route.snapshot.paramMap.get('id'));
+  private id = this.route.snapshot.paramMap.get('id') ?? '';
 
   protected pedido = signal<Pedido | null>(null);
   protected carregando = signal(true);

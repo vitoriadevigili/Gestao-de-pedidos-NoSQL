@@ -5,6 +5,7 @@ import { Router } from '@angular/router';
 import { ButtonDirective } from 'primeng/button';
 import { ChartModule } from 'primeng/chart';
 import { DatePickerModule } from 'primeng/datepicker';
+import { CodigoPedidoPipe } from '../../../core/pipes/codigo-pedido.pipe';
 import { MoedaPipe } from '../../../core/pipes/moeda.pipe';
 import {
   CardsResumo,
@@ -72,7 +73,15 @@ function primeiroDiaMesesAtras(qtdMeses: number): Date {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [ButtonDirective, ChartModule, DatePickerModule, DatePipe, FormsModule, MoedaPipe],
+  imports: [
+    ButtonDirective,
+    ChartModule,
+    DatePickerModule,
+    DatePipe,
+    FormsModule,
+    MoedaPipe,
+    CodigoPedidoPipe,
+  ],
   templateUrl: './dashboard.component.html',
   styleUrl: './dashboard.component.scss',
 })

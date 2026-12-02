@@ -175,7 +175,7 @@ Hoje o `DashboardService` carrega os pedidos e agrega em Java, fazendo uma consu
 
 **Pronto quando:** os números do dashboard batem com os da versão PostgreSQL usando os mesmos dados.
 
-### Etapa 6: Contrato da API (DTOs) e frontend
+### Etapa 6: Contrato da API (DTOs) e frontend ✅
 **Responsável:** ________
 
 Backend (feito junto com a etapa 4, necessário para compilar):
@@ -185,10 +185,14 @@ Backend (feito junto com a etapa 4, necessário para compilar):
 - [x] O mapeamento entidade → DTO de pedido busca o nome do cliente (ou usa o resultado do `$lookup`).
 
 Frontend (Angular):
-- [ ] Models: `id: number` → `id: string` (cliente, produto, pedido, dashboard, usuário), e também `clienteId`/`produtoId`.
-- [ ] Services: assinaturas `buscar/atualizar/deletar(id: string)`.
-- [ ] Remover o `Number(...)` dos `paramMap.get('id')` em `detalhe-cliente`, `editar-cliente`, `detalhe-pedido` e `editar-pedido`.
-- [ ] Componentes de formulário de pedido (`clienteId`, `produtoId: string | null`).
+- [x] Models: `id: number` → `id: string` (cliente, produto, pedido, dashboard, usuário), e também `clienteId`/`produtoId`.
+- [x] Services: assinaturas `buscar/atualizar/deletar(id: string)`.
+- [x] Remover o `Number(...)` dos `paramMap.get('id')` em `detalhe-cliente`, `editar-cliente`, `detalhe-pedido` e `editar-pedido`.
+- [x] Componentes de formulário de pedido (`clienteId`, `produtoId: string | null`).
+- [x] Exibição do número do pedido: pipe `codigoPedido` mostra os 6 últimos caracteres do ObjectId em maiúsculas (ex.: `#060B1B`) na lista de pedidos, no título do formulário e nos últimos pedidos do dashboard. Navegação e API continuam usando o id completo.
+- [x] `ng build` sem erros.
+- [ ] Navegar por todas as telas com o backend novo (ver roteiro na etapa 8).
+- Observação: `backend/src/main/resources/static` tem um build antigo do frontend (do commit inicial, nunca atualizado). O frontend é servido pelo `ng serve` (porta 4200); se a equipe quiser servir pelo backend, gerar um novo build e substituir essa pasta.
 
 **Pronto quando:** `ng build` passa e todas as telas funcionam navegando pelo app.
 

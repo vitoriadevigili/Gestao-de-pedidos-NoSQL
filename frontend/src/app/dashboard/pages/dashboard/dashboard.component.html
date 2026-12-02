@@ -170,7 +170,7 @@
           <div class="dashboard-list__info">
             <strong>{{ pedido.nomeCliente }}</strong>
             <span
-              >#{{ pedido.id.toString().padStart(5, '0') }} ·
+              >#{{ pedido.id | codigoPedido }} ·
               {{ pedido.valorTotal | moeda }}</span
             >
           </div>

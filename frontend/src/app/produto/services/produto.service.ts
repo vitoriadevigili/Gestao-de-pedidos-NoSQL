@@ -17,7 +17,7 @@ export class ProdutoService {
     return this.http.get<Array<Produto>>(`${this.BASE_URL}/ativos`);
   }
 
-  public buscar(id: number): Observable<Produto | undefined> {
+  public buscar(id: string): Observable<Produto | undefined> {
     return this.http.get<Produto>(`${this.BASE_URL}/${id}`);
   }
 
@@ -25,11 +25,11 @@ export class ProdutoService {
     return this.http.post<Produto>(this.BASE_URL, produto);
   }
 
-  public atualizar(id: number, produto: ProdutoRequest): Observable<Produto> {
+  public atualizar(id: string, produto: ProdutoRequest): Observable<Produto> {
     return this.http.put<Produto>(`${this.BASE_URL}/${id}`, produto);
   }
 
-  public deletar(id: number): Observable<void> {
+  public deletar(id: string): Observable<void> {
     return this.http.delete<void>(`${this.BASE_URL}/${id}`);
   }
 }

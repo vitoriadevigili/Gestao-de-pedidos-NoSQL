@@ -19,7 +19,7 @@ export class EditarClienteComponent implements OnInit {
 
   protected clienteForm = viewChild(ClienteFormComponent);
 
-  private id = Number(this.route.snapshot.paramMap.get('id'));
+  private id = this.route.snapshot.paramMap.get('id') ?? '';
 
   protected cliente = signal<Cliente | null>(null);
   protected carregando = signal(true);

@@ -19,7 +19,7 @@ export class DetalhePedidoComponent implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
-  private id = Number(this.route.snapshot.paramMap.get('id'));
+  private id = this.route.snapshot.paramMap.get('id') ?? '';
 
   protected pedido = signal<Pedido | null>(null);
   protected carregando = signal(true);
