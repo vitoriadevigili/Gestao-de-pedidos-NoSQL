@@ -1,27 +1,21 @@
 package com.app.cliente.repository;
 
 import com.app.cliente.model.entity.Cliente;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.util.List;
-
 import java.util.Optional;
 
-public interface ClienteRepository extends JpaRepository<Cliente, Integer> {
+public interface ClienteRepository extends MongoRepository<Cliente, String> {
+    // db.clientes.find({ usuarioId })
+    List<Cliente> findAllByUsuarioId(String usuarioId);
 
-    List<Cliente> findAllByUsuarioId(Integer usuarioId);
+    // db.clientes.findOne({ usuarioId, _id })
+    Optional<Cliente> findByUsuarioIdAndId(String usuarioId, String id);
 
-    Optional<Cliente> findByUsuarioIdAndId(Integer usuarioId, Integer id);
+    // db.clientes.find({ usuarioId, ativo: true })
+    List<Cliente> findAllByUsuarioIdAndAtivoIsTrue(String usuarioId);
 
-    List<Cliente> findAllByUsuarioIdAndAtivoIsTrue(Integer usuarioId);
-
-    @Query("select c.endereco.id from Cliente c where c.usuario.id = :usuarioId")
-    List<Integer> findEnderecoIdsByUsuarioId(@Param("usuarioId") Integer usuarioId);
-
-    @Modifying
-    @Query("delete from Cliente c where c.usuario.id = :usuarioId")
-    void deleteAllByUsuarioId(@Param("usuarioId") Integer usuarioId);
+    // db.clientes.deleteMany({ usuarioId }): o endereço está embutido e é removido junto
+    void deleteAllByUsuarioId(String usuarioId);
 }

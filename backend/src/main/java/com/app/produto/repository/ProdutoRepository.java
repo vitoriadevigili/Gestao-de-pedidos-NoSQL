@@ -1,23 +1,21 @@
 package com.app.produto.repository;
 
 import com.app.produto.model.entity.Produto;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
+import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.util.List;
 import java.util.Optional;
 
-public interface ProdutoRepository extends JpaRepository<Produto, Integer> {
+public interface ProdutoRepository extends MongoRepository<Produto, String> {
+    // db.produtos.find({ usuarioId })
+    List<Produto> findAllByUsuarioId(String usuarioId);
 
-    List<Produto> findAllByUsuarioId(Integer usuarioId);
+    // db.produtos.findOne({ usuarioId, _id })
+    Optional<Produto> findByUsuarioIdAndId(String usuarioId, String id);
 
-    Optional<Produto> findByUsuarioIdAndId(Integer usuarioId, Integer id);
+    // db.produtos.find({ usuarioId, ativo: true })
+    List<Produto> findAllByUsuarioIdAndAtivoIsTrue(String usuarioId);
 
-    List<Produto> findAllByUsuarioIdAndAtivoIsTrue(Integer usuarioId);
-
-    @Modifying
-    @Query("delete from Produto p where p.usuario.id = :usuarioId")
-    void deleteAllByUsuarioId(@Param("usuarioId") Integer usuarioId);
+    // db.produtos.deleteMany({ usuarioId })
+    void deleteAllByUsuarioId(String usuarioId);
 }
