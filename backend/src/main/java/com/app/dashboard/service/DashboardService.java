@@ -1,15 +1,15 @@
 package com.app.dashboard.service;
 
 import com.app.auth.security.UsuarioAutenticadoProvider;
+import com.app.cliente.model.entity.Cliente;
+import com.app.cliente.repository.ClienteRepository;
 import com.app.dashboard.model.dto.CardsResumoResponse;
 import com.app.dashboard.model.dto.PontoEvolucaoResponse;
 import com.app.dashboard.model.dto.ProdutoMaisVendidoResponse;
 import com.app.dashboard.model.dto.UltimoPedidoResponse;
 import com.app.pedido.model.entity.Pedido;
-import com.app.pedido.model.entity.ProdutoPedido;
+import com.app.pedido.model.entity.ItemPedido;
 import com.app.pedido.repository.PedidoRepository;
-import com.app.pedido.repository.ProdutoPedidoRepository;
-import com.app.pedido.specification.PedidoSpecification;
 import com.app.usuario.model.entity.Usuario;
 import org.springframework.stereotype.Service;
 
@@ -25,6 +25,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.stream.Collectors;
 
 @Service
 public class DashboardService {
@@ -35,28 +36,26 @@ public class DashboardService {
     private static final DateTimeFormatter FORMATO_DIA = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
     private final PedidoRepository pedidoRepository;
-    private final ProdutoPedidoRepository produtoPedidoRepository;
+    private final ClienteRepository clienteRepository;
     private final UsuarioAutenticadoProvider usuarioAutenticadoProvider;
 
     public DashboardService(
             PedidoRepository pedidoRepository,
-            ProdutoPedidoRepository produtoPedidoRepository,
+            ClienteRepository clienteRepository,
             UsuarioAutenticadoProvider usuarioAutenticadoProvider
     ) {
         this.pedidoRepository = pedidoRepository;
-        this.produtoPedidoRepository = produtoPedidoRepository;
+        this.clienteRepository = clienteRepository;
         this.usuarioAutenticadoProvider = usuarioAutenticadoProvider;
     }
 
-    public CardsResumoResponse buscarCardsResumo(LocalDate dataInicial, LocalDate dataFinal, Integer clienteId) {
+    public CardsResumoResponse buscarCardsResumo(LocalDate dataInicial, LocalDate dataFinal, String clienteId) {
         Usuario usuario = usuarioAutenticadoProvider.obterUsuarioAutenticado();
         LocalDate[] periodoAtual = resolverPeriodo(dataInicial, dataFinal);
         LocalDate[] periodoAnterior = resolverPeriodoAnterior(periodoAtual[0], periodoAtual[1]);
 
-        List<Pedido> pedidosAtual = pedidoRepository.findAll(
-                PedidoSpecification.comFiltros(usuario.getId(), periodoAtual[0], periodoAtual[1], clienteId));
-        List<Pedido> pedidosAnterior = pedidoRepository.findAll(
-                PedidoSpecification.comFiltros(usuario.getId(), periodoAnterior[0], periodoAnterior[1], clienteId));
+        List<Pedido> pedidosAtual = pedidoRepository.buscarComFiltros(usuario.getId(), periodoAtual[0], periodoAtual[1], clienteId);
+        List<Pedido> pedidosAnterior = pedidoRepository.buscarComFiltros(usuario.getId(), periodoAnterior[0], periodoAnterior[1], clienteId);
 
         BigDecimal faturamentoAtual = somarFaturamento(pedidosAtual);
         BigDecimal faturamentoAnterior = somarFaturamento(pedidosAnterior);
@@ -77,12 +76,11 @@ public class DashboardService {
         );
     }
 
-    public List<PontoEvolucaoResponse> buscarEvolucao(LocalDate dataInicial, LocalDate dataFinal, Integer clienteId) {
+    public List<PontoEvolucaoResponse> buscarEvolucao(LocalDate dataInicial, LocalDate dataFinal, String clienteId) {
         Usuario usuario = usuarioAutenticadoProvider.obterUsuarioAutenticado();
         LocalDate[] periodo = resolverPeriodo(dataInicial, dataFinal);
 
-        List<Pedido> pedidos = pedidoRepository.findAll(
-                PedidoSpecification.comFiltros(usuario.getId(), periodo[0], periodo[1], clienteId));
+        List<Pedido> pedidos = pedidoRepository.buscarComFiltros(usuario.getId(), periodo[0], periodo[1], clienteId);
 
         boolean agruparPorMes = ChronoUnit.DAYS.between(periodo[0], periodo[1]) > 30;
         DateTimeFormatter formato = agruparPorMes ? FORMATO_MES : FORMATO_DIA;
@@ -120,36 +118,41 @@ public class DashboardService {
         return chaves;
     }
 
-    public List<UltimoPedidoResponse> buscarUltimosPedidos(LocalDate dataInicial, LocalDate dataFinal, Integer clienteId) {
+    public List<UltimoPedidoResponse> buscarUltimosPedidos(LocalDate dataInicial, LocalDate dataFinal, String clienteId) {
         Usuario usuario = usuarioAutenticadoProvider.obterUsuarioAutenticado();
         LocalDate[] periodo = resolverPeriodo(dataInicial, dataFinal);
 
-        List<Pedido> pedidos = pedidoRepository.findAll(
-                PedidoSpecification.comFiltros(usuario.getId(), periodo[0], periodo[1], clienteId));
+        List<Pedido> pedidos = pedidoRepository.buscarComFiltros(usuario.getId(), periodo[0], periodo[1], clienteId);
 
-        return pedidos.stream()
+        List<Pedido> ultimos = pedidos.stream()
                 .sorted(Comparator.comparing(Pedido::getData).reversed())
                 .limit(LIMITE_ULTIMOS_PEDIDOS)
+                .toList();
+
+        Map<String, String> nomesClientes = clienteRepository.findAllById(
+                        ultimos.stream().map(Pedido::getClienteId).distinct().toList()).stream()
+                .collect(Collectors.toMap(Cliente::getId, Cliente::getNome));
+
+        return ultimos.stream()
                 .map(pedido -> new UltimoPedidoResponse(
                         pedido.getId(),
-                        pedido.getCliente().getNome(),
+                        nomesClientes.get(pedido.getClienteId()),
                         pedido.getData(),
                         pedido.getValorTotal()
                 ))
                 .toList();
     }
 
-    public List<ProdutoMaisVendidoResponse> buscarTopProdutos(LocalDate dataInicial, LocalDate dataFinal, Integer clienteId) {
+    public List<ProdutoMaisVendidoResponse> buscarTopProdutos(LocalDate dataInicial, LocalDate dataFinal, String clienteId) {
         Usuario usuario = usuarioAutenticadoProvider.obterUsuarioAutenticado();
         LocalDate[] periodo = resolverPeriodo(dataInicial, dataFinal);
 
-        List<Pedido> pedidos = pedidoRepository.findAll(
-                PedidoSpecification.comFiltros(usuario.getId(), periodo[0], periodo[1], clienteId));
+        List<Pedido> pedidos = pedidoRepository.buscarComFiltros(usuario.getId(), periodo[0], periodo[1], clienteId);
 
         Map<String, Long> quantidadePorProduto = new LinkedHashMap<>();
         for (Pedido pedido : pedidos) {
-            for (ProdutoPedido item : produtoPedidoRepository.findAllByPedidoId(pedido.getId())) {
-                quantidadePorProduto.merge(item.getProduto().getNome(), (long) item.getQuantidade(), Long::sum);
+            for (ItemPedido item : pedido.getItens()) {
+                quantidadePorProduto.merge(item.getNomeProduto(), (long) item.getQuantidade(), Long::sum);
             }
         }
 
@@ -183,7 +186,7 @@ public class DashboardService {
 
     private long contarClientesDistintos(List<Pedido> pedidos) {
         return pedidos.stream()
-                .map(pedido -> pedido.getCliente().getId())
+                .map(Pedido::getClienteId)
                 .distinct()
                 .count();
     }

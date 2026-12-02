@@ -6,13 +6,11 @@ import com.app.cliente.model.dto.CriarClienteRequest;
 import com.app.cliente.model.entity.Cliente;
 import com.app.cliente.model.entity.Endereco;
 import com.app.cliente.repository.ClienteRepository;
-import com.app.cliente.repository.EnderecoRepository;
 import com.app.pedido.repository.PedidoRepository;
 import com.app.usuario.model.entity.Usuario;
 import com.app.util.FormatadorUtils;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -21,18 +19,15 @@ import java.util.List;
 public class ClienteService {
 
     private final ClienteRepository clienteRepository;
-    private final EnderecoRepository enderecoRepository;
     private final PedidoRepository pedidoRepository;
     private final UsuarioAutenticadoProvider usuarioAutenticadoProvider;
 
     public ClienteService(
             ClienteRepository clienteRepository,
-            EnderecoRepository enderecoRepository,
             PedidoRepository pedidoRepository,
             UsuarioAutenticadoProvider usuarioAutenticadoProvider
     ) {
         this.clienteRepository = clienteRepository;
-        this.enderecoRepository = enderecoRepository;
         this.pedidoRepository = pedidoRepository;
         this.usuarioAutenticadoProvider = usuarioAutenticadoProvider;
     }
@@ -42,11 +37,10 @@ public class ClienteService {
         return clienteRepository.findAllByUsuarioId(usuario.getId());
     }
 
-    public Cliente buscarPorId(Integer id) {
+    public Cliente buscarPorId(String id) {
         return encontrarCliente(id);
     }
 
-    @Transactional
     public Cliente salvar(CriarClienteRequest request) {
         Usuario usuario = usuarioAutenticadoProvider.obterUsuarioAutenticado();
 
@@ -57,7 +51,6 @@ public class ClienteService {
         endereco.setCidade(request.endereco().cidade());
         endereco.setEstado(request.endereco().estado());
         endereco.setCep(FormatadorUtils.removerFormatacaoCep(request.endereco().cep()));
-        enderecoRepository.save(endereco);
 
         Cliente cliente = new Cliente();
         cliente.setNome(request.nome());
@@ -66,13 +59,12 @@ public class ClienteService {
         cliente.setEmail(request.email());
         cliente.setExigeNotaFiscal(request.exigeNotaFiscal() != null ? request.exigeNotaFiscal() : false);
         cliente.setEndereco(endereco);
-        cliente.setUsuario(usuario);
+        cliente.setUsuarioId(usuario.getId());
 
         return clienteRepository.save(cliente);
     }
 
-    @Transactional
-    public Cliente atualizar(Integer id, AtualizarClienteRequest request) {
+    public Cliente atualizar(String id, AtualizarClienteRequest request) {
         Cliente cliente = encontrarCliente(id);
 
         if (request.nome() != null) cliente.setNome(request.nome());
@@ -94,20 +86,18 @@ public class ClienteService {
         return clienteRepository.save(cliente);
     }
 
-    @Transactional
-    public void deletar(Integer id) {
+    public void deletar(String id) {
         Cliente cliente = encontrarCliente(id);
 
         if (pedidoRepository.existsByClienteId(cliente.getId())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Cliente vinculado a um pedido não pode ser deletado");
         }
 
-        Endereco endereco = cliente.getEndereco();
+        // O endereço está embutido no documento e é removido junto com o cliente
         clienteRepository.delete(cliente);
-        enderecoRepository.delete(endereco);
     }
 
-    private Cliente encontrarCliente(Integer id) {
+    private Cliente encontrarCliente(String id) {
         Usuario usuario = usuarioAutenticadoProvider.obterUsuarioAutenticado();
         return clienteRepository.findByUsuarioIdAndId(usuario.getId(), id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Cliente não encontrado"));

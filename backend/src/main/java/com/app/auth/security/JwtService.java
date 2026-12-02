@@ -29,19 +29,19 @@ public class JwtService {
         Date expiracao = new Date(agora.getTime() + expiracaoMs);
 
         return Jwts.builder()
-                .subject(String.valueOf(userDetails.getId()))
+                .subject(userDetails.getId())
                 .issuedAt(agora)
                 .expiration(expiracao)
                 .signWith(chave)
                 .compact();
     }
 
-    public Integer extrairUsuarioId(String token) {
-        return Integer.valueOf(extrairClaim(token, Claims::getSubject));
+    public String extrairUsuarioId(String token) {
+        return extrairClaim(token, Claims::getSubject);
     }
 
     public boolean tokenValido(String token, UsuarioDetails userDetails) {
-        Integer id = extrairUsuarioId(token);
+        String id = extrairUsuarioId(token);
         return id.equals(userDetails.getId()) && !tokenExpirado(token);
     }
 

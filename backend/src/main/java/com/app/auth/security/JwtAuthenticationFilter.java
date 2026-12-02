@@ -50,7 +50,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        Integer usuarioId = jwtService.extrairUsuarioId(token);
+        String usuarioId = jwtService.extrairUsuarioId(token);
 
         if (usuarioId != null && SecurityContextHolder.getContext().getAuthentication() == null) {
             UsuarioDetails userDetails = usuarioDetailsService.loadUserById(usuarioId);
