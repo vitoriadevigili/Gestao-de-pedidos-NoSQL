@@ -214,20 +214,23 @@ Frontend (Angular):
 
 **Pronto quando:** o banco restaurado do seed mostra no app os mesmos dados da apresentação da Fase 1.
 
-### Etapa 8: Validação e documentação
+### Etapa 8: Validação e documentação ✅
 **Responsável:** ________
 
-- [ ] Roteiro de teste manual (ou coleção Postman) cobrindo:
+- [x] Roteiro de teste manual em [`docs/ROTEIRO_TESTES.md`](ROTEIRO_TESTES.md), cobrindo:
   - cadastro, login e logout;
   - CRUD de cliente, produto e pedido;
   - bloqueios de exclusão (cliente/produto vinculados a pedido);
   - pedido com produto duplicado (deve ser rejeitado);
-  - filtros do dashboard;
-  - exclusão de conta (não pode sobrar nenhum documento do usuário).
-- [ ] Comparar o dashboard com os valores da Fase 1.
-- [ ] Atualizar o `README.md`: tabela de tecnologias, pré-requisitos (Docker ou MongoDB 8), como subir o Mongo, restaurar o seed e conectar no Compass.
-- [ ] Remover o `dump_gestao_pedidos.sql`, ou mantê-lo em `docs/fase1/` para referência.
-- [ ] Material para a apresentação: tabela "consulta SQL → consulta MongoDB" (usar as etapas 3 e 5).
+  - filtros do dashboard (com os valores esperados dos dados base);
+  - exclusão de conta (não pode sobrar nenhum documento do usuário);
+  - isolamento entre usuários.
+- [ ] Executar o roteiro nas telas.
+- [x] Comparar o dashboard com os valores da Fase 1 (feito na etapa 5).
+- [x] Atualizar o `README.md`: tabela de tecnologias, pré-requisitos, as duas formas de subir o banco (Docker automático e importação do dump) com passo a passo, como voltar aos dados da apresentação, como gerar um novo dump, conexão pelo Compass e uso de outro MongoDB (`MONGODB_URI`).
+- [x] `dump_gestao_pedidos.sql` movido para `docs/fase1/` (referência e origem dos dados base).
+- [x] Removido `backend/src/main/resources/static`: build antigo do frontend (do commit inicial, nunca atualizado), que quebraria com os ids do MongoDB. O frontend é servido pelo `ng serve`.
+- [x] Material para a apresentação: [`docs/CONSULTAS_SQL_MONGODB.md`](CONSULTAS_SQL_MONGODB.md), com cada consulta da aplicação em SQL e em MongoDB, além da comparação de modelo e índices.
 
 ---
 
