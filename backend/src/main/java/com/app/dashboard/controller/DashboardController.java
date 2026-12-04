@@ -29,7 +29,7 @@ public class DashboardController {
     public ResponseEntity<CardsResumoResponse> buscarCardsResumo(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataInicial,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataFinal,
-            @RequestParam(required = false) Integer clienteId
+            @RequestParam(required = false) String clienteId
     ) {
         return ResponseEntity.ok(dashboardService.buscarCardsResumo(dataInicial, dataFinal, clienteId));
     }
@@ -38,7 +38,7 @@ public class DashboardController {
     public ResponseEntity<List<PontoEvolucaoResponse>> buscarEvolucao(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataInicial,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataFinal,
-            @RequestParam(required = false) Integer clienteId
+            @RequestParam(required = false) String clienteId
     ) {
         return ResponseEntity.ok(dashboardService.buscarEvolucao(dataInicial, dataFinal, clienteId));
     }
@@ -47,7 +47,7 @@ public class DashboardController {
     public ResponseEntity<List<UltimoPedidoResponse>> buscarUltimosPedidos(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataInicial,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataFinal,
-            @RequestParam(required = false) Integer clienteId
+            @RequestParam(required = false) String clienteId
     ) {
         return ResponseEntity.ok(dashboardService.buscarUltimosPedidos(dataInicial, dataFinal, clienteId));
     }
@@ -56,7 +56,7 @@ public class DashboardController {
     public ResponseEntity<List<ProdutoMaisVendidoResponse>> buscarTopProdutos(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataInicial,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataFinal,
-            @RequestParam(required = false) Integer clienteId
+            @RequestParam(required = false) String clienteId
     ) {
         return ResponseEntity.ok(dashboardService.buscarTopProdutos(dataInicial, dataFinal, clienteId));
     }

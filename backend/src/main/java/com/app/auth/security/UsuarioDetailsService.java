@@ -22,7 +22,7 @@ public class UsuarioDetailsService implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));
     }
 
-    public UsuarioDetails loadUserById(Integer id) throws UsernameNotFoundException {
+    public UsuarioDetails loadUserById(String id) throws UsernameNotFoundException {
         return usuarioRepository.findById(id)
                 .map(UsuarioDetails::new)
                 .orElseThrow(() -> new UsernameNotFoundException("Usuário não encontrado"));

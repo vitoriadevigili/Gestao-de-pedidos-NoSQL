@@ -4,7 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public record UltimoPedidoResponse(
-        Integer id,
+        String id,
         String nomeCliente,
         LocalDate data,
         BigDecimal valorTotal

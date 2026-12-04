@@ -1,7 +1,7 @@
 <form [formRoot]="pedidoForm" class="pedido-form">
   <p-card
     class="pedido-form__secao"
-    [header]="pedido() ? 'Dados do Pedido #' + pedido()!.id : 'Dados do Pedido'"
+    [header]="pedido() ? 'Dados do Pedido #' + (pedido()!.id | codigoPedido) : 'Dados do Pedido'"
   >
     <div class="pedido-form__campos">
       <div

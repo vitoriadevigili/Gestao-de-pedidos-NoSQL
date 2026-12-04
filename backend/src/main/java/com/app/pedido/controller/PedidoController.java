@@ -5,7 +5,6 @@ import com.app.pedido.model.dto.CriarPedidoRequest;
 import com.app.pedido.model.dto.ItemPedidoResponse;
 import com.app.pedido.model.dto.PedidoResponse;
 import com.app.pedido.model.entity.Pedido;
-import com.app.pedido.model.entity.ProdutoPedido;
 import com.app.pedido.service.PedidoService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -13,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/pedidos")
@@ -27,12 +27,11 @@ public class PedidoController {
     @GetMapping
     public ResponseEntity<List<PedidoResponse>> listarTodos() {
         List<Pedido> pedidoList = pedidoService.listarTodos();
-        List<PedidoResponse> pedidoResponseList = pedidoList.stream().map(this::toResponse).toList();
-        return ResponseEntity.ok(pedidoResponseList);
+        return ResponseEntity.ok(toResponseList(pedidoList));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<PedidoResponse> buscarPorId(@PathVariable Integer id) {
+    public ResponseEntity<PedidoResponse> buscarPorId(@PathVariable String id) {
         Pedido pedido = pedidoService.buscarPorId(id);
         return ResponseEntity.ok(toResponse(pedido));
     }
@@ -45,7 +44,7 @@ public class PedidoController {
 
     @PutMapping("/{id}")
     public ResponseEntity<PedidoResponse> atualizar(
-            @PathVariable Integer id,
+            @PathVariable String id,
             @RequestBody @Valid AtualizarPedidoRequest pedido
     ) {
         Pedido atualizado = pedidoService.atualizar(id, pedido);
@@ -53,17 +52,27 @@ public class PedidoController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletar(@PathVariable Integer id) {
+    public ResponseEntity<Void> deletar(@PathVariable String id) {
         pedidoService.deletar(id);
         return ResponseEntity.noContent().build();
     }
 
     private PedidoResponse toResponse(Pedido pedido) {
-        List<ProdutoPedido> produtoPedidoList = pedidoService.listarItens(pedido.getId());
-        List<ItemPedidoResponse> itemResponseList = produtoPedidoList.stream()
+        return toResponseList(List.of(pedido)).getFirst();
+    }
+
+    private List<PedidoResponse> toResponseList(List<Pedido> pedidoList) {
+        Map<String, String> nomesClientes = pedidoService.buscarNomesClientes(pedidoList);
+        return pedidoList.stream()
+                .map(pedido -> toResponse(pedido, nomesClientes.get(pedido.getClienteId())))
+                .toList();
+    }
+
+    private PedidoResponse toResponse(Pedido pedido, String nomeCliente) {
+        List<ItemPedidoResponse> itemResponseList = pedido.getItens().stream()
                 .map(item -> new ItemPedidoResponse(
-                        item.getProduto().getId(),
-                        item.getProduto().getNome(),
+                        item.getProdutoId(),
+                        item.getNomeProduto(),
                         item.getQuantidade(),
                         item.getValorUnitario()
                 ))
@@ -73,8 +82,8 @@ public class PedidoController {
                 pedido.getId(),
                 pedido.getData(),
                 pedido.getValorTotal(),
-                pedido.getCliente().getId(),
-                pedido.getCliente().getNome(),
+                pedido.getClienteId(),
+                nomeCliente,
                 itemResponseList
         );
     }

@@ -13,7 +13,7 @@ export class PedidoService {
     return this.http.get<Array<Pedido>>(this.BASE_URL);
   }
 
-  public buscar(id: number): Observable<Pedido | undefined> {
+  public buscar(id: string): Observable<Pedido | undefined> {
     return this.http.get<Pedido>(`${this.BASE_URL}/${id}`);
   }
 
@@ -21,11 +21,11 @@ export class PedidoService {
     return this.http.post<Pedido>(this.BASE_URL, pedido);
   }
 
-  public atualizar(id: number, pedido: AtualizarPedidoRequest): Observable<Pedido> {
+  public atualizar(id: string, pedido: AtualizarPedidoRequest): Observable<Pedido> {
     return this.http.put<Pedido>(`${this.BASE_URL}/${id}`, pedido);
   }
 
-  public deletar(id: number): Observable<void> {
+  public deletar(id: string): Observable<void> {
     return this.http.delete<void>(`${this.BASE_URL}/${id}`);
   }
 }

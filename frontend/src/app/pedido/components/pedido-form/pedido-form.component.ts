@@ -9,6 +9,7 @@ import { SelectModule } from 'primeng/select';
 import { TableModule } from 'primeng/table';
 import { Cliente } from '../../../cliente/models/cliente.model';
 import { ClienteService } from '../../../cliente/services/cliente.service';
+import { CodigoPedidoPipe } from '../../../core/pipes/codigo-pedido.pipe';
 import { MoedaPipe } from '../../../core/pipes/moeda.pipe';
 import { Produto } from '../../../produto/models/produto.model';
 import { ProdutoService } from '../../../produto/services/produto.service';
@@ -19,13 +20,13 @@ import {
 import { ItemPedidoRequest, Pedido } from '../../models/pedido.model';
 
 interface PedidoFormModel {
-  clienteId: number | null;
+  clienteId: string | null;
   data: Date;
   itens: ItemPedidoFormModel[];
 }
 
 export interface PedidoFormValor {
-  clienteId: number;
+  clienteId: string;
   data: string;
   itens: ItemPedidoRequest[];
 }
@@ -59,6 +60,7 @@ function paraIso(data: Date): string {
     SelectModule,
     TableModule,
     MoedaPipe,
+    CodigoPedidoPipe,
     ItemPedidoFormComponent,
   ],
   templateUrl: './pedido-form.component.html',
@@ -145,7 +147,7 @@ export class PedidoFormComponent {
     return item ? item.quantidade * item.valorUnitario : 0;
   }
 
-  protected produtoNome(produtoId: number | null): string {
+  protected produtoNome(produtoId: string | null): string {
     return this.produtos().find((produto) => produto.id === produtoId)?.nome ?? '';
   }
 

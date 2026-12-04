@@ -17,7 +17,7 @@ export class ClienteService {
     return this.http.get<Array<Cliente>>(`${this.BASE_URL}/ativos`);
   }
 
-  public buscar(id: number): Observable<Cliente | undefined> {
+  public buscar(id: string): Observable<Cliente | undefined> {
     return this.http.get<Cliente>(`${this.BASE_URL}/${id}`);
   }
 
@@ -25,11 +25,11 @@ export class ClienteService {
     return this.http.post<Cliente>(this.BASE_URL, cliente);
   }
 
-  public atualizar(id: number, cliente: ClienteRequest): Observable<Cliente> {
+  public atualizar(id: string, cliente: ClienteRequest): Observable<Cliente> {
     return this.http.put<Cliente>(`${this.BASE_URL}/${id}`, cliente);
   }
 
-  public deletar(id: number): Observable<void> {
+  public deletar(id: string): Observable<void> {
     return this.http.delete<void>(`${this.BASE_URL}/${id}`);
   }
 }

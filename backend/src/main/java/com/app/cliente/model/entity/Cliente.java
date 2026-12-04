@@ -1,50 +1,42 @@
 package com.app.cliente.model.entity;
 
-import com.app.usuario.model.entity.Usuario;
-import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
+import org.springframework.data.mongodb.core.mapping.FieldType;
 
 @Getter
 @Setter
 @NoArgsConstructor
-@Entity
-@Table(name = "cliente")
+@Document(collection = "clientes")
+@CompoundIndex(name = "usuario_ativo", def = "{ 'usuarioId': 1, 'ativo': 1 }")
 public class Cliente {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    private String id;
 
-    @Column(nullable = false, length = 100)
     private String nome;
 
-    @Column(length = 14)
     private String cnpj;
 
-    @Column(length = 11)
     private String telefone;
 
-    @Column(length = 150)
     private String email;
 
-    @Column(name = "exige_nota_fiscal")
     private Boolean exigeNotaFiscal = false;
 
-    @Column
     private Boolean ativo = true;
 
-    @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "endereco_id", nullable = false)
     private Endereco endereco;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "usuario_id", nullable = false)
-    private Usuario usuario;
+    @Field(targetType = FieldType.OBJECT_ID)
+    private String usuarioId;
 
     public boolean estaInativo(){
         return !this.ativo;
     }
-
 }

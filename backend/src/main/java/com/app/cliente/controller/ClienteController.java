@@ -39,7 +39,7 @@ public class ClienteController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ClienteResponse> buscarPorId(@PathVariable Integer id) {
+    public ResponseEntity<ClienteResponse> buscarPorId(@PathVariable String id) {
         Cliente cliente = clienteService.buscarPorId(id);
         return ResponseEntity.ok(toResponse(cliente));
     }
@@ -52,7 +52,7 @@ public class ClienteController {
 
     @PutMapping("/{id}")
     public ResponseEntity<ClienteResponse> atualizar(
-            @PathVariable Integer id,
+            @PathVariable String id,
             @RequestBody @Valid AtualizarClienteRequest cliente
     ) {
         Cliente atualizado = clienteService.atualizar(id, cliente);
@@ -60,7 +60,7 @@ public class ClienteController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deletar(@PathVariable Integer id) {
+    public ResponseEntity<Void> deletar(@PathVariable String id) {
         clienteService.deletar(id);
         return ResponseEntity.noContent().build();
     }
@@ -68,7 +68,7 @@ public class ClienteController {
     private ClienteResponse toResponse(Cliente cliente) {
         Endereco e = cliente.getEndereco();
         EnderecoResponse enderecoResponse = new EnderecoResponse(
-                e.getId(), e.getRua(), e.getNumero(), e.getBairro(),
+                e.getRua(), e.getNumero(), e.getBairro(),
                 e.getCidade(), e.getEstado(), e.getCep()
         );
         return new ClienteResponse(

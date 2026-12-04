@@ -1,7 +1,7 @@
 import { Endereco } from './endereco.model';
 
 export interface Cliente {
-  id: number;
+  id: string;
   nome: string;
   cnpj: string;
   email: string;

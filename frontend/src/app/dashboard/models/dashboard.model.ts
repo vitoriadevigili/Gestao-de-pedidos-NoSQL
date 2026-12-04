@@ -13,7 +13,7 @@ export interface PontoEvolucao {
 }
 
 export interface UltimoPedido {
-  id: number;
+  id: string;
   nomeCliente: string;
   data: string;
   valorTotal: number;

@@ -1,34 +1,32 @@
 package com.app.produto.model.entity;
 
-import com.app.usuario.model.entity.Usuario;
-import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.mapping.Field;
+import org.springframework.data.mongodb.core.mapping.FieldType;
 
 import java.math.BigDecimal;
 
 @Getter
 @Setter
 @NoArgsConstructor
-@Entity
-@Table(name = "produto")
+@Document(collection = "produtos")
+@CompoundIndex(name = "usuario_ativo", def = "{ 'usuarioId': 1, 'ativo': 1 }")
 public class Produto {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    private String id;
 
-    @Column(nullable = false, length = 100)
     private String nome;
 
-    @Column(name = "valor_base", nullable = false, precision = 10, scale = 2)
     private BigDecimal valorBase;
 
-    @Column
     private Boolean ativo = true;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "usuario_id", nullable = false)
-    private Usuario usuario;
+    @Field(targetType = FieldType.OBJECT_ID)
+    private String usuarioId;
 }

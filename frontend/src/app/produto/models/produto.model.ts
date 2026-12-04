@@ -1,5 +1,5 @@
 export interface Produto {
-  id: number;
+  id: string;
   nome: string;
   valorBase: number;
   ativo: boolean;

@@ -5,13 +5,12 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDate;
-import java.util.Date;
 import java.util.List;
 
 public record CriarPedidoRequest(
 
         @NotNull(message = "Cliente é obrigatório")
-        Integer clienteId,
+        String clienteId,
 
         @NotNull
         LocalDate data,

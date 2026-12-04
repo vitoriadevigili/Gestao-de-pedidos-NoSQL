@@ -20,7 +20,7 @@ public class UsuarioDetails implements UserDetails {
         return usuario;
     }
 
-    public Integer getId() {
+    public String getId() {
         return usuario.getId();
     }
 

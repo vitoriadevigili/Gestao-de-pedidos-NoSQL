@@ -5,10 +5,10 @@ import java.time.LocalDate;
 import java.util.List;
 
 public record PedidoResponse(
-        Integer id,
+        String id,
         LocalDate data,
         BigDecimal valorTotal,
-        Integer clienteId,
+        String clienteId,
         String nomeCliente,
         List<ItemPedidoResponse> itens
 ) {

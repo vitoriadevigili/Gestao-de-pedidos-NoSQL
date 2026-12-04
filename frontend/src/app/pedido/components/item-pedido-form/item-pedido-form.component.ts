@@ -6,7 +6,7 @@ import { SelectModule } from 'primeng/select';
 import { Produto } from '../../../produto/models/produto.model';
 
 export interface ItemPedidoFormModel {
-  produtoId: number | null;
+  produtoId: string | null;
   quantidade: number;
   valorUnitario: number;
 }
@@ -44,7 +44,7 @@ export class ItemPedidoFormComponent {
     });
   }
 
-  protected onProdutoAlterado(produtoId: number): void {
+  protected onProdutoAlterado(produtoId: string): void {
     const produto = this.produtos().find((p) => p.id === produtoId);
     if (!produto) {
       return;

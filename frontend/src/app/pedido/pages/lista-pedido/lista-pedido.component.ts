@@ -7,6 +7,7 @@ import { IconFieldModule } from 'primeng/iconfield';
 import { InputIconModule } from 'primeng/inputicon';
 import { InputTextModule } from 'primeng/inputtext';
 import { TableModule } from 'primeng/table';
+import { CodigoPedidoPipe } from '../../../core/pipes/codigo-pedido.pipe';
 import { MoedaPipe } from '../../../core/pipes/moeda.pipe';
 import { Pedido } from '../../models/pedido.model';
 import { PedidoService } from '../../services/pedido.service';
@@ -21,6 +22,7 @@ import { PedidoService } from '../../services/pedido.service';
     InputTextModule,
     DatePipe,
     MoedaPipe,
+    CodigoPedidoPipe,
   ],
   templateUrl: './lista-pedido.component.html',
   styleUrl: './lista-pedido.component.scss',
@@ -29,6 +31,7 @@ export class ListaPedidoComponent implements OnInit {
   private pedidoService = inject(PedidoService);
   private confirmationService = inject(ConfirmationService);
   private router = inject(Router);
+  private codigoPedido = new CodigoPedidoPipe();
 
   protected pedidos = signal<Pedido[]>([]);
 
@@ -57,7 +60,7 @@ export class ListaPedidoComponent implements OnInit {
   protected deletar(pedido: Pedido): void {
     this.confirmationService.confirm({
       header: 'Confirmar exclusão',
-      message: `Deseja realmente excluir o pedido #${pedido.id}?`,
+      message: `Deseja realmente excluir o pedido #${this.codigoPedido.transform(pedido.id)}?`,
       acceptLabel: 'Excluir',
       rejectLabel: 'Cancelar',
       acceptButtonProps: { severity: 'danger' },
