@@ -31,6 +31,7 @@ export class ListaPedidoComponent implements OnInit {
   private pedidoService = inject(PedidoService);
   private confirmationService = inject(ConfirmationService);
   private router = inject(Router);
+  private codigoPedido = new CodigoPedidoPipe();
 
   protected pedidos = signal<Pedido[]>([]);
 
@@ -59,7 +60,7 @@ export class ListaPedidoComponent implements OnInit {
   protected deletar(pedido: Pedido): void {
     this.confirmationService.confirm({
       header: 'Confirmar exclusão',
-      message: `Deseja realmente excluir o pedido #${pedido.id}?`,
+      message: `Deseja realmente excluir o pedido #${this.codigoPedido.transform(pedido.id)}?`,
       acceptLabel: 'Excluir',
       rejectLabel: 'Cancelar',
       acceptButtonProps: { severity: 'danger' },

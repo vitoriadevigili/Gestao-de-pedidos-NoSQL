@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ConfirmationService } from 'primeng/api';
 import { ButtonDirective } from 'primeng/button';
 import { MessageModule } from 'primeng/message';
+import { CodigoPedidoPipe } from '../../../core/pipes/codigo-pedido.pipe';
 import { PedidoFormComponent } from '../../components/pedido-form/pedido-form.component';
 import { Pedido } from '../../models/pedido.model';
 import { PedidoService } from '../../services/pedido.service';
@@ -18,6 +19,7 @@ export class DetalhePedidoComponent implements OnInit {
   private confirmationService = inject(ConfirmationService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private codigoPedido = new CodigoPedidoPipe();
 
   private id = this.route.snapshot.paramMap.get('id') ?? '';
 
@@ -47,7 +49,7 @@ export class DetalhePedidoComponent implements OnInit {
 
     this.confirmationService.confirm({
       header: 'Confirmar exclusão',
-      message: `Deseja realmente excluir o pedido #${pedido.id}?`,
+      message: `Deseja realmente excluir o pedido #${this.codigoPedido.transform(pedido.id)}?`,
       acceptLabel: 'Excluir',
       rejectLabel: 'Cancelar',
       acceptButtonProps: { severity: 'danger' },
