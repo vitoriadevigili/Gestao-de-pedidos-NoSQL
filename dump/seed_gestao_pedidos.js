@@ -1,29 +1,7 @@
-/*
- * Seed do banco gestao_pedidos (MongoDB).
- *
- * Migração dos dados de dump_gestao_pedidos.sql (Fase 1, PostgreSQL) para o modelo de documentos:
- *   usuario                      -> usuarios
- *   cliente + endereco           -> clientes  (endereço embutido)
- *   produto                      -> produtos
- *   pedido + produto_pedido      -> pedidos   (itens embutidos, com o nome do produto)
- *
- * Os ids numéricos do PostgreSQL viram ObjectId. O mapeamento id antigo -> ObjectId é feito
- * dentro do script, para montar as referências (usuarioId, clienteId, produtoId).
- *
- * ATENÇÃO: o script apaga as coleções antes de inserir (pode ser executado várias vezes).
- *
- * Como executar (com o container do docker-compose rodando; a pasta dump/ é montada em /dump):
- *   docker exec gestao-pedidos-mongo mongosh gestao_pedidos --quiet /dump/seed_gestao_pedidos.js
- *
- * Ou, com o mongosh instalado na máquina:
- *   mongosh "mongodb://localhost:27017/gestao_pedidos?directConnection=true" dump/seed_gestao_pedidos.js
- */
+// Converte os dados de docs/fase1/dump_gestao_pedidos.sql para o modelo de documentos.
+// Apaga as coleções antes de inserir.
 
 const banco = db.getSiblingDB("gestao_pedidos");
-
-// ---------------------------------------------------------------------------
-// Dados de origem (exatamente como estão no dump SQL)
-// ---------------------------------------------------------------------------
 
 // usuario (id, email, nome, senha)
 const usuariosSql = [
@@ -31,7 +9,6 @@ const usuariosSql = [
 ];
 
 // endereco (id, bairro, cep, cidade, estado, numero, rua)
-// O endereço 1 não pertence a nenhum cliente e por isso não é migrado.
 const enderecosSql = [
   [2, "Centro", "89120000", "Timbó", "SC", 1250, "Rua Germano Brandes"],
   [3, "Centro", "89802000", "Chapecó", "SC", 870, "Avenida Getúlio Dorneles Vargas"],
@@ -86,14 +63,8 @@ const itensSql = [
   [10, 10, "18.00", 6, 18],
 ];
 
-// ---------------------------------------------------------------------------
-// Limpeza e índices
-// ---------------------------------------------------------------------------
-
 ["usuarios", "clientes", "produtos", "pedidos"].forEach((colecao) => banco.getCollection(colecao).drop());
 
-// Mesmos nomes e chaves que o Spring Data cria a partir das anotações das entidades,
-// para não haver conflito quando a aplicação subir com auto-index-creation.
 banco.usuarios.createIndex({ email: 1 }, { name: "email", unique: true });
 banco.clientes.createIndex({ usuarioId: 1, ativo: 1 }, { name: "usuario_ativo" });
 banco.produtos.createIndex({ usuarioId: 1, ativo: 1 }, { name: "usuario_ativo" });
@@ -101,14 +72,8 @@ banco.pedidos.createIndex({ usuarioId: 1, data: -1 }, { name: "usuario_data" });
 banco.pedidos.createIndex({ "itens.produtoId": 1 }, { name: "itens_produto" });
 banco.pedidos.createIndex({ clienteId: 1 }, { name: "clienteId" });
 
-// ---------------------------------------------------------------------------
-// Conversão
-// ---------------------------------------------------------------------------
-
-// Datas são gravadas à meia-noite UTC, como a aplicação faz com LocalDate (MongoConfig)
 const dataUtc = (texto) => new Date(texto + "T00:00:00Z");
 
-// id antigo (PostgreSQL) -> ObjectId novo
 const idUsuario = {};
 const idCliente = {};
 const idProduto = {};
@@ -161,7 +126,6 @@ banco.pedidos.insertMany(pedidosSql.map(([id, data, valorTotal, clienteId, usuar
       valorUnitario: NumberDecimal(valorUnitario),
     }));
 
-  // Confere se o total do dump bate com a soma dos itens (em centavos, para evitar erro de ponto flutuante)
   const somaCentavos = itens.reduce(
     (soma, item) => soma + Math.round(parseFloat(item.valorUnitario.toString()) * 100) * item.quantidade, 0);
   if (somaCentavos !== Math.round(parseFloat(valorTotal) * 100)) {
@@ -177,10 +141,6 @@ banco.pedidos.insertMany(pedidosSql.map(([id, data, valorTotal, clienteId, usuar
     itens,
   };
 }));
-
-// ---------------------------------------------------------------------------
-// Resumo
-// ---------------------------------------------------------------------------
 
 print("Seed concluído no banco gestao_pedidos:");
 ["usuarios", "clientes", "produtos", "pedidos"].forEach((colecao) =>

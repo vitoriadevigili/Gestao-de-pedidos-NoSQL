@@ -1,0 +1,2 @@
+# Dump do MongoDB (mongodump --archive): arquivo binário, sem conversão de fim de linha
+*.archive binary
