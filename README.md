@@ -213,7 +213,8 @@ Cada usuário vê apenas os próprios clientes, produtos e pedidos. Uma conta no
 
 ## Documentação
 
-- [`docs/DIFERENCAS_POSTGRES_MONGODB.md`](docs/DIFERENCAS_POSTGRES_MONGODB.md): principais diferenças entre a versão com PostgreSQL e a com MongoDB, e roteiro do vídeo de apresentação.
+- [`docs/ROTEIRO_APRESENTACAO.md`](docs/ROTEIRO_APRESENTACAO.md): roteiro do vídeo de apresentação, com os tópicos de fala.
+- [`docs/DIFERENCAS_POSTGRES_MONGODB.md`](docs/DIFERENCAS_POSTGRES_MONGODB.md): principais diferenças entre a versão com PostgreSQL e a com MongoDB.
 - [`docs/CONSULTAS_SQL_MONGODB.md`](docs/CONSULTAS_SQL_MONGODB.md): cada consulta da aplicação em SQL (Fase 1) e em MongoDB (Fase 2).
 - [`docs/ROTEIRO_TESTES.md`](docs/ROTEIRO_TESTES.md): roteiro de testes manuais da aplicação.
 - [`docs/fase1/dump_gestao_pedidos.sql`](docs/fase1/dump_gestao_pedidos.sql): dump do PostgreSQL da Fase 1 (origem dos dados base).

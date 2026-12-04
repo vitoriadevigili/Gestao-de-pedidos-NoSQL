@@ -1,6 +1,6 @@
 # Gestão de Pedidos: PostgreSQL (Fase 1) × MongoDB (Fase 2)
 
-Principais diferenças entre a versão relacional da aplicação e a versão com MongoDB, e um roteiro para o vídeo de apresentação (até 12 minutos).
+Principais diferenças entre a versão relacional da aplicação e a versão com MongoDB. O roteiro do vídeo está em [`ROTEIRO_APRESENTACAO.md`](ROTEIRO_APRESENTACAO.md).
 
 - Documentos de apoio: [`CONSULTAS_SQL_MONGODB.md`](CONSULTAS_SQL_MONGODB.md) (cada consulta em SQL e em MongoDB) e [`ROTEIRO_TESTES.md`](ROTEIRO_TESTES.md).
 - Comparação no código: `git diff a4fa688` (último commit da Fase 1) mostra todas as mudanças.
@@ -293,36 +293,3 @@ As **URLs, os métodos HTTP e os nomes dos campos não mudaram**. A única mudan
 - **Transações:** exigem replica set, o que deixa a infraestrutura mais complexa que a do PostgreSQL.
 - **Ids:** ObjectId não é legível para o usuário. A numeração `#1, #2...` exigiria um contador próprio.
 - **Tipos:** é preciso configurar o mapeamento (`Decimal128`, datas em UTC). Os padrões do Spring Data não servem para valores monetários.
-
----
-
-## 9. Roteiro do vídeo (até 12 minutos)
-
-### Preparação (antes de gravar)
-
-- [ ] Banco com os dados da apresentação: `docker compose down -v` e `docker compose up -d`.
-- [ ] Backend e frontend rodando; login feito com `teste@gmail.com` / `Teste123`.
-- [ ] MongoDB Compass aberto em `mongodb://localhost:27017/?directConnection=true`, no banco `gestao_pedidos`.
-- [ ] IDE com abas abertas: `Pedido.java`, `PedidoRepository.java`, `PedidoService.java`, `DashboardRepository.java`, `MongoConfig.java`.
-- [ ] Este documento aberto, para mostrar as tabelas de comparação.
-- [ ] Filtro do dashboard preparado: 01/06/2026 a 30/09/2026.
-
-### Roteiro
-
-| Tempo | Bloco | O que mostrar | O que falar |
-| --- | --- | --- | --- |
-| 0:00 – 0:45 | **Abertura** | README (tabela de tecnologias) | Objetivo da Fase 2: trocar o PostgreSQL pelo MongoDB mantendo a aplicação igual para o usuário. Por que o MongoDB: o domínio (pedido com itens) é um agregado de documentos |
-| 0:45 – 2:30 | **Modelagem** | Seção 3 deste documento; Compass com um pedido aberto | 6 tabelas → 4 coleções. Endereço e itens embutidos, cliente e produto referenciados. Mostrar o documento do pedido com o array `itens` e comparar com as duas tabelas da Fase 1 |
-| 2:30 – 3:30 | **Subindo o banco** | Terminal: `docker compose up -d` e `docker compose ps`; `docker-compose.yml` | Replica set (por causa das transações) e as duas formas de carregar os dados: automática pelo Docker ou importando o dump com `mongorestore` |
-| 3:30 – 6:30 | **Aplicação funcionando** | Navegador | Login → dashboard (R$ 3.430,00, gráfico, top produtos) → criar um pedido com 2 itens → mostrar o **novo documento no Compass** → editar o pedido → tentar excluir um produto usado em pedido (bloqueado) → excluir o pedido |
-| 6:30 – 7:30 | **Configuração e entidades** | `pom.xml`, `application.yaml`, `MongoConfig.java`, `Pedido.java` | Troca de dependência; `@Entity` → `@Document`; `@ManyToOne` → `clienteId` (ObjectId); lista de itens embutida; `Decimal128` (problema do valor gravado como texto) |
-| 7:30 – 8:30 | **Repositórios e services** | `PedidoRepository.java`, `PedidoCriteria.java`, `PedidoService.salvar` e `UsuarioService.excluirConta` | `JpaRepository` → `MongoRepository`; `Specification` → `Criteria`; pedido gravado em uma operação; cascata manual com transação |
-| 8:30 – 10:00 | **Dashboard com agregações** | `DashboardRepository.java` (pipeline do top produtos); opcional: rodar o pipeline no `mongosh` ou no Compass (aba *Aggregations*) | Antes: cálculo em Java com consultas N+1. Agora: `$match`/`$unwind`/`$group`/`$lookup` no banco, usando o índice `{usuarioId, data}`. Resultados conferidos com a versão antiga |
-| 10:00 – 11:00 | **API e frontend** | Seção 5 (JSON antes/depois); DevTools → aba *Network* com a resposta de `/pedidos`; `pedido.model.ts` | Mesmas URLs; ids `Integer` → `String`; no front, `number` → `string`, fim do `Number(id)`, código curto do pedido |
-| 11:00 – 12:00 | **Conclusão** | Seção 8 deste documento | Ganhos (menos consultas, atomicidade por documento, agregações) e cuidados (integridade na aplicação, replica set, desnormalização) |
-
-### Dicas
-
-- **Prioridade:** se o tempo apertar, encurte o bloco "API e frontend" (só a tabela de JSON) e mantenha "Aplicação funcionando" e "Dashboard com agregações", que são as partes mais demonstrativas.
-- **Compass:** mostrar no Compass o documento criado pela tela é o momento mais claro do vídeo, porque ali se vê o pedido inteiro, com os itens, num único documento.
-- **Índice:** para mostrar o índice em ação, rode `db.pedidos.find({ usuarioId: ObjectId("...") }).explain()` no `mongosh` e aponte o `IXSCAN`.
