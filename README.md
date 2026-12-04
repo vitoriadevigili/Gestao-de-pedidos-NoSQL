@@ -11,7 +11,7 @@ Sistema de gestão de pedidos com cadastro de clientes, produtos e pedidos, aute
 Repositório: https://github.com/vitoriadevigili/Gestao-de-pedidos
 
 > Na Fase 1 o banco era PostgreSQL. Na Fase 2 ele foi substituído pelo MongoDB (modelo de documentos).
-> O plano e as decisões da migração estão em [`docs/PLANO_MIGRACAO_MONGODB.md`](docs/PLANO_MIGRACAO_MONGODB.md).
+> As diferenças entre as duas versões estão em [`docs/DIFERENCAS_POSTGRES_MONGODB.md`](docs/DIFERENCAS_POSTGRES_MONGODB.md).
 
 ## Pré-requisitos
 
@@ -214,7 +214,6 @@ Cada usuário vê apenas os próprios clientes, produtos e pedidos. Uma conta no
 ## Documentação
 
 - [`docs/DIFERENCAS_POSTGRES_MONGODB.md`](docs/DIFERENCAS_POSTGRES_MONGODB.md): principais diferenças entre a versão com PostgreSQL e a com MongoDB, e roteiro do vídeo de apresentação.
-- [`docs/PLANO_MIGRACAO_MONGODB.md`](docs/PLANO_MIGRACAO_MONGODB.md): plano da migração, modelagem dos documentos e decisões.
 - [`docs/CONSULTAS_SQL_MONGODB.md`](docs/CONSULTAS_SQL_MONGODB.md): cada consulta da aplicação em SQL (Fase 1) e em MongoDB (Fase 2).
 - [`docs/ROTEIRO_TESTES.md`](docs/ROTEIRO_TESTES.md): roteiro de testes manuais da aplicação.
 - [`docs/fase1/dump_gestao_pedidos.sql`](docs/fase1/dump_gestao_pedidos.sql): dump do PostgreSQL da Fase 1 (origem dos dados base).

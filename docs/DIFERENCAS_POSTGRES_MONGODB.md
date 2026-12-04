@@ -2,7 +2,7 @@
 
 Principais diferenças entre a versão relacional da aplicação e a versão com MongoDB, e um roteiro para o vídeo de apresentação (até 12 minutos).
 
-- Documentos de apoio: [`PLANO_MIGRACAO_MONGODB.md`](PLANO_MIGRACAO_MONGODB.md) (plano e decisões), [`CONSULTAS_SQL_MONGODB.md`](CONSULTAS_SQL_MONGODB.md) (cada consulta em SQL e em MongoDB) e [`ROTEIRO_TESTES.md`](ROTEIRO_TESTES.md).
+- Documentos de apoio: [`CONSULTAS_SQL_MONGODB.md`](CONSULTAS_SQL_MONGODB.md) (cada consulta em SQL e em MongoDB) e [`ROTEIRO_TESTES.md`](ROTEIRO_TESTES.md).
 - Comparação no código: `git diff a4fa688` (último commit da Fase 1) mostra todas as mudanças.
 
 ---
