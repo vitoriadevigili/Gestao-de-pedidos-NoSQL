@@ -16,9 +16,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Pedido com seus itens embutidos: o pedido é o agregado e os itens não existem sozinhos.
- */
 @Getter
 @Setter
 @NoArgsConstructor

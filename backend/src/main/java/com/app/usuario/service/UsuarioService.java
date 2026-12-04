@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
-
 @Service
 public class UsuarioService {
 
@@ -66,16 +65,10 @@ public class UsuarioService {
         return usuarioRepository.save(usuario);
     }
 
-    /**
-     * Sem chaves estrangeiras nem CASCADE no MongoDB, a exclusão em cascata é feita aqui.
-     * Mexe em quatro coleções, por isso roda numa transação (MongoTransactionManager + replica set):
-     * ou tudo é apagado, ou nada é.
-     */
     @Transactional
     public void excluirConta() {
         String usuarioId = usuarioAutenticadoProvider.obterUsuarioAutenticado().getId();
 
-        // Os itens estão embutidos nos pedidos e os endereços nos clientes: saem junto
         pedidoRepository.deleteAllByUsuarioId(usuarioId);
         clienteRepository.deleteAllByUsuarioId(usuarioId);
         produtoRepository.deleteAllByUsuarioId(usuarioId);

@@ -16,16 +16,6 @@ import java.time.ZoneOffset;
 import java.util.Date;
 import java.util.List;
 
-/**
- * Configuração do MongoDB.
- * <ul>
- *   <li>Habilita {@code @Transactional} sobre o MongoDB (exige replica set).</li>
- *   <li>Grava {@link BigDecimal} como Decimal128 (o padrão do Spring Data é String),
- *   permitindo somas e comparações numéricas nas agregações sem perder precisão.</li>
- *   <li>Grava {@link LocalDate} como meia-noite UTC (o padrão usaria o fuso da máquina),
- *   para que datas do seed ({@code ISODate("2026-11-30")}) e filtros por período sejam consistentes.</li>
- * </ul>
- */
 @Configuration
 public class MongoConfig {
 

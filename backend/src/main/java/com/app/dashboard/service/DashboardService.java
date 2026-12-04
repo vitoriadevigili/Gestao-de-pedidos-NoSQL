@@ -20,10 +20,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Regras do dashboard: resolve os períodos e monta as respostas.
- * Os cálculos são feitos no MongoDB pelas agregações do {@link DashboardRepository}.
- */
 @Service
 public class DashboardService {
 
@@ -71,7 +67,6 @@ public class DashboardService {
         Map<String, BigDecimal> agrupado = dashboardRepository.faturamentoPorPeriodo(
                 usuario.getId(), periodo[0], periodo[1], clienteId, agruparPorMes);
 
-        // O banco só devolve os dias/meses com venda; os demais entram com zero para o gráfico ficar contínuo
         return gerarChavesPeriodo(periodo[0], periodo[1], agruparPorMes).stream()
                 .map(data -> data.format(formato))
                 .map(chave -> new PontoEvolucaoResponse(chave, agrupado.getOrDefault(chave, BigDecimal.ZERO)))

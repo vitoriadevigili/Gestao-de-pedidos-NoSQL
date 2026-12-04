@@ -50,10 +50,6 @@ public class PedidoService {
         return encontrarPedido(id);
     }
 
-    /**
-     * Monta o pedido completo (com os itens embutidos) em memória e grava com um único insert.
-     * Por ser um único documento, a gravação já é atômica e não precisa de transação.
-     */
     public Pedido salvar(CriarPedidoRequest request) {
         Usuario usuario = usuarioAutenticadoProvider.obterUsuarioAutenticado();
 
@@ -81,10 +77,6 @@ public class PedidoService {
         return pedidoRepository.save(pedido);
     }
 
-    /**
-     * Atualiza (ou inclui) os itens informados dentro do próprio documento do pedido e recalcula o total.
-     * Itens que não vierem na requisição são mantidos, como na versão relacional.
-     */
     public Pedido atualizar(String id, AtualizarPedidoRequest request) {
         Pedido pedido = encontrarPedido(id);
         Usuario usuario = usuarioAutenticadoProvider.obterUsuarioAutenticado();
@@ -113,18 +105,11 @@ public class PedidoService {
         return pedidoRepository.save(pedido);
     }
 
-    /**
-     * Remove o pedido: os itens estão embutidos e saem junto, num único delete.
-     */
     public void deletar(String id) {
         Pedido pedido = encontrarPedido(id);
         pedidoRepository.delete(pedido);
     }
 
-    /**
-     * Busca, com uma única consulta, o nome dos clientes dos pedidos informados (clienteId → nome).
-     * Equivalente a: db.clientes.find({ _id: { $in: [...] } })
-     */
     public Map<String, String> buscarNomesClientes(List<Pedido> pedidos) {
         List<String> clienteIds = pedidos.stream()
                 .map(Pedido::getClienteId)

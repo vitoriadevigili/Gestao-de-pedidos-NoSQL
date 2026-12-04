@@ -61,9 +61,6 @@ public class PedidoController {
         return toResponseList(List.of(pedido)).getFirst();
     }
 
-    /**
-     * O pedido guarda só o clienteId: os nomes dos clientes são buscados de uma vez (uma consulta para a lista toda).
-     */
     private List<PedidoResponse> toResponseList(List<Pedido> pedidoList) {
         Map<String, String> nomesClientes = pedidoService.buscarNomesClientes(pedidoList);
         return pedidoList.stream()

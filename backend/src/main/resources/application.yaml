@@ -4,13 +4,11 @@ spring:
 
   data:
     mongodb:
-      # Replica set de um nó (rs0), necessário para transações. Pode ser sobrescrito pela variável MONGODB_URI.
       uri: ${MONGODB_URI:mongodb://localhost:27017/gestao_pedidos?replicaSet=rs0&directConnection=true}
       auto-index-creation: true
 
 logging:
   level:
-    # Equivalente ao antigo show-sql: exibe as consultas enviadas ao MongoDB
     org.springframework.data.mongodb.core.MongoTemplate: DEBUG
 
 jwt:

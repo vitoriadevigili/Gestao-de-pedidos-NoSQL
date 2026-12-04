@@ -93,7 +93,6 @@ public class ClienteService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Cliente vinculado a um pedido não pode ser deletado");
         }
 
-        // O endereço está embutido no documento e é removido junto com o cliente
         clienteRepository.delete(cliente);
     }
 

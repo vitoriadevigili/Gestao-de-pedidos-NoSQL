@@ -30,11 +30,6 @@ import static org.springframework.data.mongodb.core.aggregation.Aggregation.proj
 import static org.springframework.data.mongodb.core.aggregation.Aggregation.sort;
 import static org.springframework.data.mongodb.core.aggregation.Aggregation.unwind;
 
-/**
- * Consultas do dashboard feitas com o Aggregation Framework do MongoDB.
- * Os cálculos (somas, contagens, agrupamentos e ordenação) são executados no banco,
- * e não mais em Java sobre a lista de pedidos.
- */
 @Repository
 public class DashboardRepository {
 
@@ -44,20 +39,9 @@ public class DashboardRepository {
         this.mongoTemplate = mongoTemplate;
     }
 
-    /** Totais de um período, usados nos cards de resumo. */
     public record ResumoPeriodo(BigDecimal faturamento, long pedidos, long clientes) {
     }
 
-    /**
-     * <pre>
-     * db.pedidos.aggregate([
-     *   { $match: { usuarioId, data: { $gte, $lte }, clienteId? } },
-     *   { $group: { _id: null, faturamento: { $sum: "$valorTotal" }, pedidos: { $sum: 1 },
-     *               clientes: { $addToSet: "$clienteId" } } },
-     *   { $project: { faturamento: 1, pedidos: 1, clientes: { $size: "$clientes" } } }
-     * ])
-     * </pre>
-     */
     public ResumoPeriodo resumirPeriodo(String usuarioId, LocalDate inicio, LocalDate fim, String clienteId) {
         Aggregation aggregation = Aggregation.newAggregation(
                 match(filtro(usuarioId, inicio, fim, clienteId)),
@@ -81,16 +65,6 @@ public class DashboardRepository {
         );
     }
 
-    /**
-     * Faturamento agrupado por dia ("%Y-%m-%d") ou por mês ("%Y-%m"). Períodos sem venda não aparecem.
-     * <pre>
-     * db.pedidos.aggregate([
-     *   { $match: { ... } },
-     *   { $group: { _id: { $dateToString: { date: "$data", format: "%Y-%m" } },
-     *               faturamento: { $sum: "$valorTotal" } } }
-     * ])
-     * </pre>
-     */
     public Map<String, BigDecimal> faturamentoPorPeriodo(
             String usuarioId, LocalDate inicio, LocalDate fim, String clienteId, boolean agruparPorMes
     ) {
@@ -110,19 +84,6 @@ public class DashboardRepository {
         return faturamentoPorPeriodo;
     }
 
-    /**
-     * Pedidos mais recentes, já com o nome do cliente (junção feita no banco com $lookup).
-     * <pre>
-     * db.pedidos.aggregate([
-     *   { $match: { ... } },
-     *   { $sort: { data: -1, _id: -1 } },
-     *   { $limit: 10 },
-     *   { $lookup: { from: "clientes", localField: "clienteId", foreignField: "_id", as: "cliente" } },
-     *   { $unwind: { path: "$cliente", preserveNullAndEmptyArrays: true } },
-     *   { $project: { data: 1, valorTotal: 1, nomeCliente: "$cliente.nome" } }
-     * ])
-     * </pre>
-     */
     public List<UltimoPedidoResponse> ultimosPedidos(
             String usuarioId, LocalDate inicio, LocalDate fim, String clienteId, int quantidade
     ) {
@@ -145,22 +106,6 @@ public class DashboardRepository {
                 .toList();
     }
 
-    /**
-     * Produtos mais vendidos (soma das quantidades), agrupados pelo id do produto.
-     * O nome exibido é o nome atual do produto ($lookup); se o produto não existir mais,
-     * usa o nome gravado no item do pedido.
-     * <pre>
-     * db.pedidos.aggregate([
-     *   { $match: { ... } },
-     *   { $unwind: "$itens" },
-     *   { $group: { _id: "$itens.produtoId", quantidade: { $sum: "$itens.quantidade" },
-     *               nomeProduto: { $last: "$itens.nomeProduto" } } },
-     *   { $sort: { quantidade: -1, nomeProduto: 1 } },
-     *   { $limit: 3 },
-     *   { $lookup: { from: "produtos", localField: "_id", foreignField: "_id", as: "produto" } }
-     * ])
-     * </pre>
-     */
     public List<ProdutoMaisVendidoResponse> produtosMaisVendidos(
             String usuarioId, LocalDate inicio, LocalDate fim, String clienteId, int quantidade
     ) {
@@ -187,10 +132,6 @@ public class DashboardRepository {
         return PedidoCriteria.comFiltros(usuarioId, inicio, fim, clienteId);
     }
 
-    /**
-     * Executa a agregação sobre a coleção de pedidos. Informar Pedido.class faz o Spring converter os
-     * valores do $match conforme a entidade (ids String -> ObjectId, LocalDate -> Date).
-     */
     private List<Document> executar(Aggregation aggregation) {
         return mongoTemplate.aggregate(aggregation, Pedido.class, Document.class).getMappedResults();
     }
